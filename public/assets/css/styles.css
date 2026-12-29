@@ -265,6 +265,17 @@ main:focus { outline: none; }
 .prose blockquote > * + * { margin-top: 1rem; }
 .prose pre { overflow-x: auto; }
 .more { margin-top: 3rem; }
+.long { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: 2.5rem 4rem; align-items: start; }
+.contents h2 { font-size: 1.5rem; letter-spacing: -.01em; }
+.contents ul { margin-top: .75rem; }
+.contents a { display: block; padding: .3rem 0; line-height: 1.35; }
+.table { overflow-x: auto; border: var(--line) solid var(--outline); border-radius: var(--radius-m); }
+.table table { width: 100%; min-width: 36rem; border-collapse: collapse; line-height: 1.45; }
+.table th, .table td { padding: .8rem 1rem; text-align: left; vertical-align: top; }
+.table th { background: var(--sky-light); font-weight: 800; }
+.table td { border-top: 2px solid var(--white-shade); }
+.table td:first-child { min-width: 11rem; font-weight: var(--weight-strong); }
+@media (max-width: 860px) { .long { grid-template-columns: minmax(0, 1fr); } }
 
 /* 404 */
 .lost { min-height: 70vh; display: grid; align-items: center; }

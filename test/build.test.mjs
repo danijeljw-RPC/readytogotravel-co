@@ -109,6 +109,18 @@ for (const [name, files, message] of [
   });
 }
 
+test("builds the privacy policy with section links and scrolling tables", () => {
+  const s = site({});
+  writeFileSync(join(s.content, "privacy.md"), "---\ntitle: Privacy policy\nsummary: How we handle it\n---\n\nIntro.\n\n## 1. Who we are & why\n\n| A | B |\n| --- | --- |\n| one | two |\n\n## 2. Contact\n\nEnd.\n");
+  build(s);
+  const html = s.read("privacy/index.html");
+  for (const id of ["1-who-we-are-why", "2-contact"]) {
+    assert.ok(html.includes(`href="#${id}"`) && html.includes(`id="${id}"`), id);
+  }
+  assert.match(html, /<div class="table"[^>]*tabindex="0"[^>]*><table>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/readytogotravel\.co\/privacy\/">/);
+});
+
 test("the header and footer match on every page", () => {
   const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
   const parts = (html) => ["header", "footer"].map((tag) =>
