@@ -1,3 +1,5 @@
+import pg from "pg";
+
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
@@ -11,7 +13,7 @@ const json = (body, status = 200) =>
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/subscribe") {
@@ -38,22 +40,25 @@ export default {
         return json({ message: "Enter a valid email address." }, 400);
       }
 
-      if (!["corporate", "app"].includes(site)) {
+      if (site !== "corporate") {
         return json({ message: "Invalid site." }, 400);
       }
 
+      const client = new pg.Client({ connectionString: env.HYPERDRIVE.connectionString });
       try {
-        await env.DB.prepare(`
-          INSERT INTO launch_signups (email, site, created_at, updated_at)
-          VALUES (?, ?, datetime('now'), datetime('now'))
-          ON CONFLICT(email, site) DO UPDATE SET
-            updated_at = datetime('now')
-        `).bind(email, site).run();
+        await client.connect();
+        await client.query(
+          `insert into corporate.launch_signups (email) values ($1)
+           on conflict (email) do update set updated_at = now()`,
+          [email],
+        );
 
         return json({ message: "You’re on the list. We’ll let you know when we launch." });
       } catch (error) {
         console.error("Signup insert failed", error);
         return json({ message: "Could not save your email right now. Please try again." }, 500);
+      } finally {
+        ctx.waitUntil(client.end().catch(() => {}));
       }
     }
 
