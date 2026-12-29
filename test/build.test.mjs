@@ -68,6 +68,24 @@ test("feed links are absolute", () => {
   assert.match(item.encoded, /src="https:\/\/readytogotravel\.co\/assets\/cat\.png"/);
 });
 
+test("feed links written relative to the article are absolute too", () => {
+  const body = `[Older](../older/) ![Cat](cat.png) [Part](#part) [Mail](mailto:a@example.com) [Out](https://example.com/?a=1&b=2) <a href='../raw/'>Raw</a> [CDN](//cdn.example.com/x)`;
+  const s = site({ "2026-01-05-links.md": post("Links", "2026-01-05", body) });
+  build(s);
+  const [item] = parseFeed(s.read("news/rss.xml"));
+  const urls = [...item.encoded.matchAll(/(?:href|src)=(["'])(.*?)\1/g)].map((match) => match[2]);
+  assert.deepEqual(urls, [
+    "https://readytogotravel.co/news/older/",
+    "https://readytogotravel.co/news/links/cat.png",
+    "https://readytogotravel.co/news/links/#part",
+    "mailto:a@example.com",
+    "https://example.com/?a=1&amp;b=2",
+    "https://readytogotravel.co/news/raw/",
+    "https://cdn.example.com/x",
+  ]);
+  assert.match(s.read("news/links/index.html"), /href="\.\.\/older\/"/);
+});
+
 test("a deleted post is removed on the next build", () => {
   const s = site({ "2026-01-05-one.md": post("One", "2026-01-05") });
   build(s);

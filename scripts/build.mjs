@@ -112,7 +112,9 @@ ${post.html}</div>
 });
 
 // Feed readers show articles away from the site, so links need the full address.
-const absolute = (html) => html.replace(/(\s(?:href|src)=")\/(?!\/)/g, `$1${origin}/`);
+const absolute = (html, base) =>
+  html.replace(/(\s(?:href|src)=)(["'])(.*?)\2/g, (whole, name, quote, url) =>
+    URL.canParse(url, base) ? `${name}${quote}${new URL(url, base).href}${quote}` : whole);
 
 const feed = (posts) => `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
@@ -128,7 +130,7 @@ ${posts.map((post) => `<item>
 <guid isPermaLink="true">${origin}${post.path}</guid>
 <pubDate>${post.date.toUTCString()}</pubDate>
 <description>${escape(post.summary)}</description>
-<content:encoded>${escape(absolute(post.html))}</content:encoded>
+<content:encoded>${escape(absolute(post.html, origin + post.path))}</content:encoded>
 </item>
 `).join("")}</channel>
 </rss>
