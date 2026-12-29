@@ -1,8 +1,9 @@
-// Turns content/news/*.md into public/news/: the pages, the RSS feed and a sitemap.
+// Turns content/news/*.md into public/news/ (the pages, the RSS feed and a sitemap)
+// and content/privacy.md into public/privacy/.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Marked } from "marked";
+import { Marked, Renderer } from "marked";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const origin = "https://readytogotravel.co";
@@ -13,6 +14,20 @@ const escape = (text) =>
   String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 const markdown = new Marked();
+
+// Long documents also get linkable sections, and tables that scroll on small screens.
+const slugify = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const longMarkdown = new Marked({
+  renderer: {
+    heading({ tokens, depth, text }) {
+      return `<h${depth} id="${slugify(text)}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+    },
+    table(token) {
+      const table = Renderer.prototype.table.call(this, token);
+      return `<div class="table" role="region" aria-label="Table: ${escape(token.header.map((cell) => cell.text).join(", "))}" tabindex="0">${table}</div>\n`;
+    },
+  },
+});
 
 function readDocument(path) {
   const match = readFileSync(path, "utf8").replaceAll("\r\n", "\n").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -111,6 +126,35 @@ ${post.html}</div>
 </article>`,
 });
 
+function privacyPage(path) {
+  const { details, body } = readDocument(path);
+  for (const key of ["title", "summary"]) if (!details[key]) throw new Error(`${path}: missing ${key}`);
+  const sections = markdown.lexer(body).filter((token) => token.type === "heading" && token.depth === 2);
+  return page({
+    title: `${details.title} | Ready To Go Travel`,
+    description: details.summary,
+    path: "/privacy/",
+    main: `<header class="opening">
+<div class="wrap text">
+<h1>${escape(details.title)}</h1>
+<p class="lead">${escape(details.summary)}</p>
+</div>
+</header>
+<div class="band">
+<div class="wrap long">
+<nav class="contents" aria-labelledby="contents-title">
+<h2 id="contents-title">On this page</h2>
+<ul>
+${sections.map(({ text }) => `<li><a href="#${slugify(text)}">${escape(text)}</a></li>`).join("\n")}
+</ul>
+</nav>
+<div class="prose">
+${longMarkdown.parse(body)}</div>
+</div>
+</div>`,
+  });
+}
+
 // Feed readers show articles away from the site, so links need the full address.
 const absolute = (html) => html.replace(/(\s(?:href|src)=")\/(?!\/)/g, `$1${origin}/`);
 
@@ -149,8 +193,11 @@ export function build({ content = join(root, "content"), out = join(root, "publi
   };
   for (const post of posts) files[`news/${post.slug}/index.html`] = postPage(post);
 
+  const privacy = join(content, "privacy.md");
+  if (existsSync(privacy)) files["privacy/index.html"] = privacyPage(privacy);
+
   // Everything has been read and checked, so it is safe to replace the last build.
-  rmSync(join(out, "news"), { recursive: true, force: true });
+  for (const dir of ["news", "privacy"]) rmSync(join(out, dir), { recursive: true, force: true });
   for (const [file, text] of Object.entries(files)) {
     mkdirSync(dirname(join(out, file)), { recursive: true });
     writeFileSync(join(out, file), text);
