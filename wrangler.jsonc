@@ -3,6 +3,11 @@
     "main": "src/index.js",
     "compatibility_date": "2026-08-08",
     "compatibility_flags": ["nodejs_compat"],
+    // Makes public/news/ from content/news/ before every dev run and deploy.
+    "build": {
+        "command": "npm run build",
+        "watch_dir": ["src", "content", "scripts"]
+    },
     "assets": {
         "directory": "./public",
         "binding": "ASSETS",
