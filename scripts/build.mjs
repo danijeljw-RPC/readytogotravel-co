@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked, Renderer } from "marked";
+import { parse } from "parse5";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const origin = "https://readytogotravel.co";
@@ -63,13 +64,13 @@ function readPosts(dir) {
       if (!details[key]) throw new Error(`${path}: missing ${key}`);
     }
     const date = readDate(path, details.date);
-    if (details.updated) readDate(path, details.updated);
+    if (details.updated !== undefined) readDate(path, details.updated);
     if (details.date !== name[1]) throw new Error(`${path}: the date must match the file name`);
     if (!["true", "false", undefined].includes(details.draft)) throw new Error(`${path}: draft must be true or false`);
     if (details.draft === "true") continue;
     const slug = name[2];
     if (posts.some((post) => post.slug === slug)) throw new Error(`${path}: another post has the same address, /news/${slug}/`);
-    posts.push({ slug, title: details.title, summary: details.summary, day: details.date, updated: details.updated || details.date, date, path: `/news/${slug}/`, html: markdown.parse(body) });
+    posts.push({ slug, title: details.title, summary: details.summary, day: details.date, updated: details.updated ?? details.date, date, path: `/news/${slug}/`, html: markdown.parse(body) });
   }
   return posts.sort((a, b) => b.day.localeCompare(a.day) || a.slug.localeCompare(b.slug));
 }
@@ -135,7 +136,7 @@ ${post.html}</div>
 
 function legalPage(path, slug, { details, body }) {
   for (const key of ["title", "summary"]) if (!details[key]) throw new Error(`${path}: missing ${key}`);
-  if (details.updated) readDate(path, details.updated);
+  if (details.updated !== undefined) readDate(path, details.updated);
   const sections = markdown.lexer(body).filter((token) => token.type === "heading" && token.depth === 2);
   return page({
     title: `${details.title} | Ready To Go Travel`,
@@ -187,18 +188,31 @@ ${posts.map((post) => `<item>
 </rss>
 `;
 
-// Every page in the site except those marked noindex. Pages without a known date get no
+// "none" is short for "noindex, nofollow".
+function isNoindex(html) {
+  const check = (node) => {
+    if (node.tagName === "meta") {
+      const { name, content } = Object.fromEntries(node.attrs.map((attr) => [attr.name, attr.value.trim().toLowerCase()]));
+      if (name === "robots" && content?.split(/[\s,]+/).some((rule) => rule === "noindex" || rule === "none")) return true;
+    }
+    return node.childNodes?.some(check) ?? false;
+  };
+  return check(parse(html));
+}
+
+// Every page in the site except the error pages and those marked noindex. Pages without a known date get no
 // lastmod, because search engines ignore the dates of a site that guesses them.
 function sitemap(out, updated) {
   const paths = readdirSync(out, { recursive: true })
     .map((file) => file.replaceAll("\\", "/"))
-    .filter((file) => /(^|\/)index\.html$/.test(file))
-    .filter((file) => !/<meta name="robots" content="[^"]*noindex/.test(readFileSync(join(out, file), "utf8")))
-    .map((file) => `/${file.slice(0, -"index.html".length)}`)
+    .filter((file) => file.endsWith(".html") && !/(^|\/)404\.html$/.test(file))
+    .filter((file) => !isNoindex(readFileSync(join(out, file), "utf8")))
+    // The Worker serves about/index.html at /about/ and about.html at /about.
+    .map((file) => `/${file.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "")}`)
     .sort();
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${paths.map((path) => `<url><loc>${origin}${path}</loc>${updated[path] ? `<lastmod>${updated[path]}</lastmod>` : ""}</url>`).join("\n")}
+${paths.map((path) => `<url><loc>${escape(origin + path.split("/").map(encodeURIComponent).join("/"))}</loc>${updated[path] ? `<lastmod>${updated[path]}</lastmod>` : ""}</url>`).join("\n")}
 </urlset>
 `;
 }
@@ -209,7 +223,8 @@ export function build({ content = join(root, "content"), out = join(root, "publi
     "news/index.html": listPage(posts),
     "news/rss.xml": feed(posts),
   };
-  const updated = { "/news/": posts.map((post) => post.updated).sort().at(-1) };
+  // The news list has no date: article dates do not show when the list itself changed.
+  const updated = {};
   for (const post of posts) {
     files[`news/${post.slug}/index.html`] = postPage(post);
     updated[post.path] = post.updated;

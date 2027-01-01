@@ -8,6 +8,7 @@
   },
   "devDependencies": {
     "marked": "^18.4.5",
+    "parse5": "^8.1.1",
     "wrangler": "^4.177.0"
   },
   "allowScripts": {

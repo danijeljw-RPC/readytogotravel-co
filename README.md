@@ -9,7 +9,7 @@ The traveller product, `readytogo.travel`, is in [readytogo-travel](https://gith
 - `public/` — the pages, styles, font and drawings. The header and footer are repeated in every page, so change them in each file and in `scripts/page.html`; `npm test` checks that they match. New pages are added to the sitemap by the build.
 - `content/news/` — the news articles.
 - `content/privacy.md` — the privacy policy. Its source is `docs/australian-market-legal-pack/12-privacy-policy.md` in readytogo-travel; change it there first.
-- `scripts/build.mjs` — makes `public/news/` from the articles (the pages and the RSS feed), `public/privacy/` and `public/terms/` from the corresponding Markdown files in `content/`, and `public/sitemap.xml` from every page that is not marked `noindex`. `npm run dev` and `npm run deploy` run it for you. The output is not committed.
+- `scripts/build.mjs` — makes `public/news/` from the articles (the pages and the RSS feed), `public/privacy/` and `public/terms/` from the corresponding Markdown files in `content/`, and `public/sitemap.xml` from every page except `404.html` and any marked `noindex`. `npm run dev` and `npm run deploy` run it for you. The output is not committed.
 - `src/index.js` — the Worker. It serves `public/` and handles `POST /api/subscribe`.
 - `schema.sql` — the signup table and the database login the site uses.
 
