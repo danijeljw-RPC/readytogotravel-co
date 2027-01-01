@@ -8,6 +8,9 @@
 # Dependencies and build output
 node_modules/
 dist/
+public/news/
+public/privacy/
+public/terms/
 .wrangler/
 *.log
 

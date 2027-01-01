@@ -1,14 +1,34 @@
 # readytogotravel.co
 
-The corporate website of Ready To Go Travel: company information, partnerships and contact. It is plain HTML, CSS and a small script with no build step, served by the Cloudflare Worker `rtgt-corporate-launch`.
+The corporate website of Ready To Go Travel: company information, partnerships and contact. It is plain HTML, CSS and a small script, with news articles written in Markdown, served by the Cloudflare Worker `rtgt-corporate-launch`.
 
 The traveller product, `readytogo.travel`, is in [readytogo-travel](https://github.com/danijeljw-RPC/readytogo-travel). The two repositories are independent. This site was split out of that repository in December 2026, with its history.
 
 ## Layout
 
-- `public/` — the pages, styles, font and drawings. The header and footer are repeated in every page, so change them in each file. Add new pages to `public/sitemap.xml`.
+- `public/` — the pages, styles, font and drawings. The header and footer are repeated in every page, so change them in each file and in `scripts/page.html`; `npm test` checks that they match. Add new pages to `public/sitemap.xml`.
+- `content/news/` — the news articles.
+- `content/privacy.md` — the privacy policy. Its source is `docs/australian-market-legal-pack/12-privacy-policy.md` in readytogo-travel; change it there first.
+- `scripts/build.mjs` — makes `public/news/` from the articles (the pages, the RSS feed and a sitemap) and `public/privacy/` and `public/terms/` from the corresponding Markdown files in `content/`. `npm run dev` and `npm run deploy` run it for you. The output is not committed.
 - `src/index.js` — the Worker. It serves `public/` and handles `POST /api/subscribe`.
 - `schema.sql` — the signup table and the database login the site uses.
+
+## Publish a news article
+
+Add a file to `content/news/` named with the date and a short address, such as `2026-01-31-short-title.md`:
+
+```markdown
+---
+title: The headline
+summary: One sentence, shown in the news list and the feed.
+date: 2026-01-31
+draft: true
+---
+
+The article, in Markdown.
+```
+
+Remove `draft: true` when it is ready, then deploy. The article appears at `/news/short-title/`, in the list at `/news/` and in the feed at `/news/rss.xml`. Keep the file name after publishing: changing it changes the address, and feed readers show the article as new. A future date does not delay an article.
 
 ## Email signup
 
@@ -29,7 +49,7 @@ export CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://corpo
 npm run dev
 ```
 
-To look at the pages without signup, `python3 -m http.server -d public` is enough.
+To look at the pages without signup, `npm run build && python3 -m http.server -d public` is enough.
 
 ## Deploy
 
