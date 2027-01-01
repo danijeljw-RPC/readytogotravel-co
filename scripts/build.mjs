@@ -1,5 +1,6 @@
-// Turns content/news/*.md into public/news/ (the pages, the RSS feed and a sitemap)
-// and the privacy and terms documents into their public directories.
+// Turns content/news/*.md into public/news/ (the pages and the RSS feed)
+// and the privacy and terms documents into their public directories, then lists every
+// page in public/sitemap.xml.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,6 +43,14 @@ function readDocument(path) {
   return { details, body: match[2] };
 }
 
+function readDate(path, day) {
+  const date = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day) {
+    throw new Error(`${path}: "${day}" is not a real date`);
+  }
+  return date;
+}
+
 function readPosts(dir) {
   if (!existsSync(dir)) return [];
   const posts = [];
@@ -53,16 +62,14 @@ function readPosts(dir) {
     for (const key of ["title", "summary", "date"]) {
       if (!details[key]) throw new Error(`${path}: missing ${key}`);
     }
-    const date = new Date(`${details.date}T00:00:00Z`);
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== details.date) {
-      throw new Error(`${path}: "${details.date}" is not a real date`);
-    }
+    const date = readDate(path, details.date);
+    if (details.updated) readDate(path, details.updated);
     if (details.date !== name[1]) throw new Error(`${path}: the date must match the file name`);
     if (!["true", "false", undefined].includes(details.draft)) throw new Error(`${path}: draft must be true or false`);
     if (details.draft === "true") continue;
     const slug = name[2];
     if (posts.some((post) => post.slug === slug)) throw new Error(`${path}: another post has the same address, /news/${slug}/`);
-    posts.push({ slug, title: details.title, summary: details.summary, day: details.date, date, path: `/news/${slug}/`, html: markdown.parse(body) });
+    posts.push({ slug, title: details.title, summary: details.summary, day: details.date, updated: details.updated || details.date, date, path: `/news/${slug}/`, html: markdown.parse(body) });
   }
   return posts.sort((a, b) => b.day.localeCompare(a.day) || a.slug.localeCompare(b.slug));
 }
@@ -126,9 +133,9 @@ ${post.html}</div>
 </article>`,
 });
 
-function legalPage(path, slug) {
-  const { details, body } = readDocument(path);
+function legalPage(path, slug, { details, body }) {
   for (const key of ["title", "summary"]) if (!details[key]) throw new Error(`${path}: missing ${key}`);
+  if (details.updated) readDate(path, details.updated);
   const sections = markdown.lexer(body).filter((token) => token.type === "heading" && token.depth === 2);
   return page({
     title: `${details.title} | Ready To Go Travel`,
@@ -180,25 +187,41 @@ ${posts.map((post) => `<item>
 </rss>
 `;
 
-const sitemap = (posts) => `<?xml version="1.0" encoding="UTF-8"?>
+// Every page in the site except those marked noindex. Pages without a known date get no
+// lastmod, because search engines ignore the dates of a site that guesses them.
+function sitemap(out, updated) {
+  const paths = readdirSync(out, { recursive: true })
+    .map((file) => file.replaceAll("\\", "/"))
+    .filter((file) => /(^|\/)index\.html$/.test(file))
+    .filter((file) => !/<meta name="robots" content="[^"]*noindex/.test(readFileSync(join(out, file), "utf8")))
+    .map((file) => `/${file.slice(0, -"index.html".length)}`)
+    .sort();
+  return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${["/news/", ...posts.map((post) => post.path)].map((path) => `<url><loc>${origin}${path}</loc></url>`).join("\n")}
+${paths.map((path) => `<url><loc>${origin}${path}</loc>${updated[path] ? `<lastmod>${updated[path]}</lastmod>` : ""}</url>`).join("\n")}
 </urlset>
 `;
+}
 
 export function build({ content = join(root, "content"), out = join(root, "public") } = {}) {
   const posts = readPosts(join(content, "news"));
   const files = {
     "news/index.html": listPage(posts),
     "news/rss.xml": feed(posts),
-    "news/sitemap.xml": sitemap(posts),
   };
-  for (const post of posts) files[`news/${post.slug}/index.html`] = postPage(post);
+  const updated = { "/news/": posts.map((post) => post.updated).sort().at(-1) };
+  for (const post of posts) {
+    files[`news/${post.slug}/index.html`] = postPage(post);
+    updated[post.path] = post.updated;
+  }
 
   const legalPages = ["privacy", "terms"];
   for (const slug of legalPages) {
     const path = join(content, `${slug}.md`);
-    if (existsSync(path)) files[`${slug}/index.html`] = legalPage(path, slug);
+    if (!existsSync(path)) continue;
+    const document = readDocument(path);
+    files[`${slug}/index.html`] = legalPage(path, slug, document);
+    updated[`/${slug}/`] = document.details.updated;
   }
 
   // Everything has been read and checked, so it is safe to replace the last build.
@@ -207,6 +230,7 @@ export function build({ content = join(root, "content"), out = join(root, "publi
     mkdirSync(dirname(join(out, file)), { recursive: true });
     writeFileSync(join(out, file), text);
   }
+  writeFileSync(join(out, "sitemap.xml"), sitemap(out, updated));
   return posts.length;
 }
 

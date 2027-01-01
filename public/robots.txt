@@ -2,4 +2,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://readytogotravel.co/sitemap.xml
-Sitemap: https://readytogotravel.co/news/sitemap.xml

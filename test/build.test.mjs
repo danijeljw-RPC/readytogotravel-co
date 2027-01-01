@@ -39,14 +39,14 @@ test("publishes pages, feed and sitemap, newest first", () => {
   const list = s.read("news/index.html");
   assert.ok(list.indexOf("/news/newer/") < list.indexOf("/news/older/"));
   assert.match(s.read("news/newer/index.html"), /10 February 2026/);
-  assert.match(s.read("news/sitemap.xml"), /news\/older\//);
+  assert.match(s.read("sitemap.xml"), /news\/older\//);
 });
 
 test("drafts are not published anywhere", () => {
   const s = site({ "2026-01-05-secret.md": post("Secret", "2026-01-05", "Hidden.", "draft: true\n") });
   build(s);
   assert.equal(s.has("news/secret/index.html"), false);
-  for (const file of ["news/index.html", "news/rss.xml", "news/sitemap.xml"]) assert.doesNotMatch(s.read(file), /secret/i);
+  for (const file of ["news/index.html", "news/rss.xml", "sitemap.xml"]) assert.doesNotMatch(s.read(file), /secret/i);
   assert.deepEqual(parseFeed(s.read("news/rss.xml")), []);
 });
 
@@ -140,4 +140,35 @@ test("publishes both legal pages and the refund links used by RePass Cloud", () 
   for (const id of ["travel-refunds", "esim-refunds"]) {
     assert.ok(html.includes(`href="#${id}"`) && html.includes(`id="${id}"`));
   }
+});
+
+test("one sitemap lists every page, with the dates we know", () => {
+  const s = site({
+    "2026-01-05-older.md": post("Older", "2026-01-05", "Hello.", "updated: 2026-03-01\n"),
+    "2026-02-10-newer.md": post("Newer", "2026-02-10"),
+    "2026-02-11-secret.md": post("Secret", "2026-02-11", "Hidden.", "draft: true\n"),
+  });
+  writeFileSync(join(s.content, "terms.md"), "---\ntitle: Terms\nsummary: Terms\nupdated: 2026-01-02\n---\n\nHello.\n");
+  mkdirSync(join(s.out, "contact"), { recursive: true });
+  mkdirSync(join(s.out, "hidden"), { recursive: true });
+  writeFileSync(join(s.out, "index.html"), "<h1>Home</h1>");
+  writeFileSync(join(s.out, "404.html"), "<h1>Lost</h1>");
+  writeFileSync(join(s.out, "contact/index.html"), "<h1>Contact</h1>");
+  writeFileSync(join(s.out, "hidden/index.html"), `<meta name="robots" content="noindex">`);
+  build(s);
+  const entries = [...s.read("sitemap.xml").matchAll(/<url><loc>https:\/\/readytogotravel\.co(.*?)<\/loc>(?:<lastmod>(.*?)<\/lastmod>)?<\/url>/g)]
+    .map((match) => [match[1], match[2]]);
+  assert.deepEqual(entries, [
+    ["/", undefined],
+    ["/contact/", undefined],
+    ["/news/", "2026-03-01"],
+    ["/news/newer/", "2026-02-10"],
+    ["/news/older/", "2026-03-01"],
+    ["/terms/", "2026-01-02"],
+  ]);
+});
+
+test("stops on an impossible updated date", () => {
+  const s = site({ "2026-01-05-a.md": post("A", "2026-01-05", "x", "updated: 2026-02-30\n") });
+  assert.throws(() => build(s), /not a real date/);
 });

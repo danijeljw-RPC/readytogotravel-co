@@ -11,6 +11,7 @@ dist/
 public/news/
 public/privacy/
 public/terms/
+public/sitemap.xml
 .wrangler/
 *.log
 
