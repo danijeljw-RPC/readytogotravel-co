@@ -294,6 +294,7 @@ main:focus { outline: none; }
 .site-footer h2 { font-size: 1.15rem; letter-spacing: 0; font-weight: inherit; margin-bottom: .5rem; }
 .site-footer li a { display: inline-block; padding: .3rem 0; }
 .site-footer a { font-weight: inherit; color: var(--sky-light); text-decoration: none; }
+.site-footer p a,
 .site-footer a:is(:hover, :focus-visible) { text-decoration-line: underline; text-decoration-thickness: 1px; }
 .site-footer .legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1.5rem; border-top: 2px solid #33496a; }
 .site-footer .legal p { margin: 0; }
