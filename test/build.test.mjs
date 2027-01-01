@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { build } from "../scripts/build.mjs";
 
@@ -39,14 +39,14 @@ test("publishes pages, feed and sitemap, newest first", () => {
   const list = s.read("news/index.html");
   assert.ok(list.indexOf("/news/newer/") < list.indexOf("/news/older/"));
   assert.match(s.read("news/newer/index.html"), /10 February 2026/);
-  assert.match(s.read("news/sitemap.xml"), /news\/older\//);
+  assert.match(s.read("sitemap.xml"), /news\/older\//);
 });
 
 test("drafts are not published anywhere", () => {
   const s = site({ "2026-01-05-secret.md": post("Secret", "2026-01-05", "Hidden.", "draft: true\n") });
   build(s);
   assert.equal(s.has("news/secret/index.html"), false);
-  for (const file of ["news/index.html", "news/rss.xml", "news/sitemap.xml"]) assert.doesNotMatch(s.read(file), /secret/i);
+  for (const file of ["news/index.html", "news/rss.xml", "sitemap.xml"]) assert.doesNotMatch(s.read(file), /secret/i);
   assert.deepEqual(parseFeed(s.read("news/rss.xml")), []);
 });
 
@@ -140,4 +140,85 @@ test("publishes both legal pages and the refund links used by RePass Cloud", () 
   for (const id of ["travel-refunds", "esim-refunds"]) {
     assert.ok(html.includes(`href="#${id}"`) && html.includes(`id="${id}"`));
   }
+});
+
+test("one sitemap lists every page, with the dates we know", () => {
+  const s = site({
+    "2026-01-05-older.md": post("Older", "2026-01-05", "Hello.", "updated: 2026-03-01\n"),
+    "2026-02-10-newer.md": post("Newer", "2026-02-10"),
+    "2026-02-11-secret.md": post("Secret", "2026-02-11", "Hidden.", "draft: true\n"),
+  });
+  writeFileSync(join(s.content, "terms.md"), "---\ntitle: Terms\nsummary: Terms\nupdated: 2026-01-02\n---\n\nHello.\n");
+  mkdirSync(join(s.out, "contact"), { recursive: true });
+  mkdirSync(join(s.out, "hidden"), { recursive: true });
+  writeFileSync(join(s.out, "index.html"), "<h1>Home</h1>");
+  writeFileSync(join(s.out, "404.html"), "<h1>Lost</h1>");
+  writeFileSync(join(s.out, "contact/index.html"), "<h1>Contact</h1>");
+  writeFileSync(join(s.out, "hidden/index.html"), `<meta name="robots" content="noindex">`);
+  build(s);
+  const entries = [...s.read("sitemap.xml").matchAll(/<url><loc>https:\/\/readytogotravel\.co(.*?)<\/loc>(?:<lastmod>(.*?)<\/lastmod>)?<\/url>/g)]
+    .map((match) => [match[1], match[2]]);
+  assert.deepEqual(entries, [
+    ["/", undefined],
+    ["/contact/", undefined],
+    ["/news/", undefined],
+    ["/news/newer/", "2026-02-10"],
+    ["/news/older/", "2026-03-01"],
+    ["/terms/", "2026-01-02"],
+  ]);
+});
+
+test("stops on an impossible updated date", () => {
+  const s = site({ "2026-01-05-a.md": post("A", "2026-01-05", "x", "updated: 2026-02-30\n") });
+  assert.throws(() => build(s), /not a real date/);
+});
+
+test("stops on a blank updated date", () => {
+  const article = site({ "2026-01-05-a.md": post("A", "2026-01-05", "x", "updated:\n") });
+  assert.throws(() => build(article), /not a real date/);
+  const legal = site({});
+  writeFileSync(join(legal.content, "terms.md"), "---\ntitle: Terms\nsummary: Terms\nupdated:\n---\n\nHello.\n");
+  assert.throws(() => build(legal), /not a real date/);
+});
+
+// Builds a site holding only these pages and returns the sitemap's addresses, read with a real XML parser.
+function sitemapOf(pages) {
+  const s = site({});
+  for (const [file, html] of Object.entries(pages)) {
+    mkdirSync(dirname(join(s.out, file)), { recursive: true });
+    writeFileSync(join(s.out, file), html);
+  }
+  build(s);
+  return JSON.parse(execFileSync("python3", ["-c", `
+import sys, json, xml.etree.ElementTree as E
+print(json.dumps([e.text for e in E.fromstring(sys.stdin.buffer.read()).iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]))
+`], { input: s.read("sitemap.xml"), encoding: "utf8" }))
+    .map((url) => url.replace("https://readytogotravel.co", "")).filter((path) => path !== "/news/");
+}
+
+test("the sitemap lists standalone pages at the address the Worker serves, without error pages", () => {
+  assert.deepEqual(sitemapOf({
+    "about.html": "<h1>About</h1>",
+    "guides/packing.html": "<h1>Packing</h1>",
+    "404.html": "<h1>Lost</h1>",
+    "guides/404.html": "<h1>Lost</h1>",
+  }), ["/about", "/guides/packing"]);
+});
+
+test("the sitemap reads noindex from the robots tag however it is written", () => {
+  assert.deepEqual(sitemapOf({
+    "reordered/index.html": "<meta content='noindex' name='robots'>",
+    "capitals/index.html": `<META NAME="Robots" CONTENT="nofollow, NOINDEX">`,
+    "unquoted/index.html": "<meta name=robots content=noindex>",
+    "none/index.html": `<meta name="robots" content="none">`,
+    "comment/index.html": `<!-- <meta name="robots" content="noindex"> --><h1>Shown</h1>`,
+    "image/index.html": `<meta name="robots" content="noimageindex"><h1>Shown</h1>`,
+  }), ["/comment/", "/image/"]);
+});
+
+test("the sitemap encodes addresses", () => {
+  assert.deepEqual(sitemapOf({
+    "travel&tips/index.html": "<h1>Tips</h1>",
+    "a #1/index.html": "<h1>One</h1>",
+  }), ["/a%20%231/", "/travel%26tips/"]);
 });

@@ -1,6 +1,7 @@
 ---
 title: Privacy policy
 summary: How Ready To Go Travel collects, uses, shares and protects personal information.
+updated: 2027-01-02
 ---
 
 **Effective date: 1 January 2027.**

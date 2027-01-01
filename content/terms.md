@@ -1,6 +1,7 @@
 ---
 title: Terms of use and refunds
 summary: What to check before you book, how to change or cancel a trip, and when you can get a refund for travel or an eSIM.
+updated: 2027-01-02
 ---
 
 **Effective date: 1 January 2027.**

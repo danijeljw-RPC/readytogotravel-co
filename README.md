@@ -6,10 +6,10 @@ The traveller product, `readytogo.travel`, is in [readytogo-travel](https://gith
 
 ## Layout
 
-- `public/` — the pages, styles, font and drawings. The header and footer are repeated in every page, so change them in each file and in `scripts/page.html`; `npm test` checks that they match. Add new pages to `public/sitemap.xml`.
+- `public/` — the pages, styles, font and drawings. The header and footer are repeated in every page, so change them in each file and in `scripts/page.html`; `npm test` checks that they match. New pages are added to the sitemap by the build.
 - `content/news/` — the news articles.
 - `content/privacy.md` — the privacy policy. Its source is `docs/australian-market-legal-pack/12-privacy-policy.md` in readytogo-travel; change it there first.
-- `scripts/build.mjs` — makes `public/news/` from the articles (the pages, the RSS feed and a sitemap) and `public/privacy/` and `public/terms/` from the corresponding Markdown files in `content/`. `npm run dev` and `npm run deploy` run it for you. The output is not committed.
+- `scripts/build.mjs` — makes `public/news/` from the articles (the pages and the RSS feed), `public/privacy/` and `public/terms/` from the corresponding Markdown files in `content/`, and `public/sitemap.xml` from every page except `404.html` and any marked `noindex`. `npm run dev` and `npm run deploy` run it for you. The output is not committed.
 - `src/index.js` — the Worker. It serves `public/` and handles `POST /api/subscribe`.
 - `schema.sql` — the signup table and the database login the site uses.
 
@@ -29,6 +29,8 @@ The article, in Markdown.
 ```
 
 Remove `draft: true` when it is ready, then deploy. The article appears at `/news/short-title/`, in the list at `/news/` and in the feed at `/news/rss.xml`. Keep the file name after publishing: changing it changes the address, and feed readers show the article as new. A future date does not delay an article.
+
+After a significant change to a published article, the privacy policy or the terms, set `updated: 2026-02-15` in the details at the top. The sitemap gives that date to search engines.
 
 ## Email signup
 
