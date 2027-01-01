@@ -1,5 +1,5 @@
 // Turns content/news/*.md into public/news/ (the pages, the RSS feed and a sitemap)
-// and content/privacy.md into public/privacy/.
+// and the privacy and terms documents into their public directories.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -126,14 +126,14 @@ ${post.html}</div>
 </article>`,
 });
 
-function privacyPage(path) {
+function legalPage(path, slug) {
   const { details, body } = readDocument(path);
   for (const key of ["title", "summary"]) if (!details[key]) throw new Error(`${path}: missing ${key}`);
   const sections = markdown.lexer(body).filter((token) => token.type === "heading" && token.depth === 2);
   return page({
     title: `${details.title} | Ready To Go Travel`,
     description: details.summary,
-    path: "/privacy/",
+    path: `/${slug}/`,
     main: `<header class="opening">
 <div class="wrap text">
 <h1>${escape(details.title)}</h1>
@@ -195,11 +195,14 @@ export function build({ content = join(root, "content"), out = join(root, "publi
   };
   for (const post of posts) files[`news/${post.slug}/index.html`] = postPage(post);
 
-  const privacy = join(content, "privacy.md");
-  if (existsSync(privacy)) files["privacy/index.html"] = privacyPage(privacy);
+  const legalPages = ["privacy", "terms"];
+  for (const slug of legalPages) {
+    const path = join(content, `${slug}.md`);
+    if (existsSync(path)) files[`${slug}/index.html`] = legalPage(path, slug);
+  }
 
   // Everything has been read and checked, so it is safe to replace the last build.
-  for (const dir of ["news", "privacy"]) rmSync(join(out, dir), { recursive: true, force: true });
+  for (const dir of ["news", ...legalPages]) rmSync(join(out, dir), { recursive: true, force: true });
   for (const [file, text] of Object.entries(files)) {
     mkdirSync(dirname(join(out, file)), { recursive: true });
     writeFileSync(join(out, file), text);

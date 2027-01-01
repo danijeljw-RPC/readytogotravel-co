@@ -3,7 +3,7 @@ title: Privacy policy
 summary: How Ready To Go Travel collects, uses, shares and protects personal information.
 ---
 
-**Effective date: 29 December 2026.**
+**Effective date: 1 January 2027.**
 
 ## 1. Who we are and when this policy applies
 
@@ -11,7 +11,7 @@ Ready To Go Travel (RTGT) is operated by RePass Cloud Pty Ltd (ABN 74 642 243 80
 
 RTGT is an online travel booking service that lets customers find, plan, book and manage their own travel. Our services include our websites at [readytogo.travel](https://readytogo.travel/) and [readytogotravel.co](https://readytogotravel.co/), their associated applications and booking, payment, account, notification and support services.
 
-This policy covers visitors, launch subscribers, customers, guests, travellers (including those booked by another person), people who contact us and business partners. It describes accommodation and, when made available, flights, activities, transfers, cruises, car hire and travel connectivity products such as eSIMs. The description of a future service does not mean that it is currently available or that we collect its associated information today.
+This policy covers visitors, launch subscribers, customers, guests, travellers (including those booked by another person), people who contact us and business partners. It describes accommodation and, when made available, flights, activities, transfers, cruises, car hire and mobile connectivity products such as SIM cards, eSIMs, data plans and top-ups. The description of a future service does not mean that it is currently available or that we collect its associated information today.
 
 Australia is our initial operating market, although our services may be accessed from other countries. We use the Australian Privacy Principles (APPs) under the Privacy Act 1988 (Cth) as our baseline and comply with applicable privacy laws. This is a product-specific notice supplementing the [RePass Cloud Privacy Policy](https://repasscloud.com/legal/privacy-policy/); this notice prevails for RTGT-specific handling where the two differ. Nothing in it limits rights you have under applicable law.
 
@@ -30,9 +30,10 @@ We collect the information reasonably necessary for the service or activity conc
 | Booking and payments | Reservation, supplier and ticket references, prices, currencies, taxes, invoices, payment and transaction references and status, limited payment metadata (such as card brand or last four digits if supplied), cancellations, refunds, disputes and chargebacks. |
 | Support and communications | Enquiries, messages, case history, correspondence, complaints, relevant attachments and communications with suppliers. |
 | Device and technical | IP address, approximate location inferred from IP, browser/device details, access and session identifiers, requests, timestamps, error, performance, security and fraud-prevention information, and cookie or similar identifiers. |
+| Mobile connectivity (when available) | Destination, plan, top-ups, device compatibility, order reference, SIM serial number (ICCID), installation QR code or activation code, installation and activation status, data used and remaining, service status and expiry, depending on the service and information the supplier provides to us. |
 | Business and supplier relationships | Business contact and role information, correspondence, contracts, invoices and operational information relating to partners or prospective suppliers. |
 
-For future products, additional necessary information may include driver eligibility and licence details for car hire; passenger or port documentation for cruises; pick-up/drop-off and participant details for transfers or activities; or device compatibility, order and activation identifiers, selected destination and plan, and usage or service status provided by an eSIM supplier. We will explain material new collection at the relevant point before it occurs. Do not send full card details, passwords or unnecessary travel or medical documents in general support requests.
+For future products, additional necessary information may include driver eligibility and licence details for car hire, passenger or port documentation for cruises, or pick-up/drop-off and participant details for transfers or activities. We will explain material new collection at the relevant point before it occurs. Do not send full card details, passwords or unnecessary travel or medical documents in general support requests.
 
 ## 3. How we collect information
 
@@ -40,6 +41,7 @@ We collect personal information directly when you browse, subscribe, create an a
 
 - from a purchaser, parent, guardian or other person authorised to book on your behalf;
 - automatically through our websites, applications and infrastructure;
+- from mobile connectivity suppliers about SIM orders, activation, plan balances and service issues, including when you activate a plan on your device;
 - from travel suppliers, their distribution systems and payment providers about offers, bookings, payment, refunds, changes, disruption and servicing; and
 - from service providers and partners that assist us with operations, communications, security or support.
 
@@ -59,6 +61,8 @@ We do not create marketing profiles for children, market directly to them or use
 
 Passport numbers and other government-issued identifiers are high-risk information. We request them only when reasonably necessary for a particular travel reservation, supplier requirement or legal process. We do not use government-issued identifiers as our internal account identifier or routinely request scans of identity documents.
 
+Some mobile plans may require identity checks for the person using the SIM, who may be different from the purchaser. If a check is required, we will explain who collects the details, what is needed and why before requesting them. You may need to verify your identity directly with the provider. Where necessary and legally permitted, we may provide the user's contact or identity details to the provider for verification or compliance. Without required details, the provider may be unable to activate or continue the service.
+
 By default, date of birth, passport and other identity-document details are entered as required for each booking, rather than saved for future trips. If we offer optional reusable storage, it will be off by default, require a separate affirmative choice identifying the categories to be saved, and be protected by additional access and encryption safeguards. You can withdraw that choice and request removal of the reusable information without erasing booking evidence that must lawfully be retained.
 
 Accessibility, disability, medical and some dietary requests may reveal sensitive information. We collect such information only where reasonably necessary and with the relevant person's consent unless another lawful exception applies. We use it for the requested assistance, booking or safety purpose, restrict access, and disclose only what the relevant supplier or other authorised recipient needs. We do not use sensitive information for advertising or unrelated profiling. Please provide only the information necessary for the request.
@@ -69,6 +73,7 @@ Depending on the service you use, we may use personal information to:
 
 - provide search, planning, offers, availability, reservations, itineraries, accounts and booking management;
 - communicate with suppliers and confirm, issue, retrieve, change or cancel bookings, arrange assistance, and keep you informed of disruptions and changes;
+- issue SIMs and eSIMs, deliver installation instructions, manage activation and top-ups, show remaining data and expiry, and troubleshoot connectivity;
 - verify and reconcile payments, refunds, settlement and chargebacks, issue transaction records and investigate mismatches or disputes;
 - authenticate users, perform eligibility and security checks, prevent fraud, spam and abuse, and protect customers, travellers and our services;
 - answer enquiries, provide support, handle privacy requests and complaints and resolve problems;
@@ -80,7 +85,7 @@ Depending on the service you use, we may use personal information to:
 
 We do not sell personal information or mailing lists as a business model. This does not prevent the limited disclosures described below, including optional advertising technologies that you can control.
 
-## 7. Booking and payment providers
+## 7. Booking, mobile connectivity and payment providers
 
 RTGT facilitates reservations through external travel and distribution providers. To search or reserve travel, arrange a requested service or manage a booking, we share the information reasonably necessary for that activity: for example, dates and occupancy for a hotel search; names and required contact details for a reservation; and passenger identity or travel-document details when a flight requires them.
 
@@ -89,12 +94,23 @@ When available, we may use Nuitée (also known as Nuitee Connect or LiteAPI) for
 - [Nuitée data protection and privacy](https://docs.nuitee.com/docs/data-protection-privacy)
 - [Duffel traveller privacy notice](https://duffel.com/traveller-privacy-notice/standard)
 
+### SIM cards and eSIMs
+
+When we offer mobile connectivity, we may use **eSIM Go Limited** to supply eSIMs, data plans and top-ups. At checkout we will identify the provider and explain what information we share before collecting the details needed for the service. We may send the selected plan, order reference and, for an existing SIM, its serial number to the provider. We share contact details only where needed for delivery, support or verification. For a physical SIM, we may also share your name and delivery address with a fulfilment or delivery provider.
+
+The provider may return installation credentials and service information described in section 2. For example, we may receive the amount of data used to show your remaining balance. This does not tell us what you viewed online. Mobile network operators may separately process SIM and device identifiers, connection times, network location and data volumes to connect your device, enable roaming, calculate charges and meet legal obligations. Their own privacy notices apply to their independent handling.
+
+See [eSIM Go’s privacy policy](https://www.esimgo.com/legal/privacy) and [acceptable use policy](https://www.esimgo.com/legal/acceptable-use-policy-group).
+
+### Payments
+
 Payments are handled through approved supplier-hosted or provider-supplied payment facilities, including facilities that may use Stripe. The relevant merchant and payment provider may vary by product and will be identified at checkout. Payment providers may process card, billing, device and fraud-screening information directly. We do not intentionally collect or store full card numbers, card security codes (CVV/CVC) or other sensitive card authentication data in our backend. We retain only the transaction information needed to administer the booking, payment, refunds, reconciliation, accounting, security or disputes. See [Stripe's Privacy Policy](https://stripe.com/au/privacy) where applicable.
 
 ## 8. Other disclosures and service providers
 
 In addition to travel and payment providers, we may disclose relevant personal information to:
 
+- mobile connectivity providers, mobile network operators, roaming partners and SIM delivery providers where needed for the services described in section 7;
 - infrastructure and database providers, including Cloudflare (websites, Workers, security, storage, logs and transactional email) and PlanetScale (PostgreSQL database hosting);
 - communications and email providers, including Microsoft 365 for support and business correspondence;
 - Microsoft Clarity and Microsoft Advertising for the optional activities described in section 10;
@@ -111,6 +127,8 @@ We do not make travellers' bookings or personal information available to unrelat
 International travel necessarily involves cross-border information flows. Our primary booking and account database is designed to be hosted in Sydney, Australia, using PlanetScale's AWS Sydney region. Cloudflare operates a global network; website requests, technical data, email, security processing and other service operations may take place outside Australia. Our hosting design is not a guarantee that all personal information stays in Australia.
 
 We are likely to disclose personal information to recipients in Australia, the United States, the United Kingdom and European countries, including Ireland where relevant to provider operations. In particular, Nuitée's published data-residency documentation identifies the United States for its service infrastructure; the destination, transit countries, country of origin of the operating supplier and locations of booking/distribution/payment providers or their subprocessors may also determine the countries involved. Other countries will depend on the itinerary, service selected and actual provider arrangements. Because we support travel across many destinations and supplier routes, we cannot practicably list every possible location in advance. Contact us if you would like more information about the disclosures associated with your booking.
+
+For mobile connectivity, recipients may include eSIM Go Limited in the United Kingdom and network operators in the countries where you use the service. Roaming partners may also process information in other countries. Where practicable, we will identify likely overseas recipient countries for your plan when we collect your information.
 
 Before making overseas disclosures, we take reasonable steps to ensure appropriate handling consistent with the APPs where applicable, including reviewing provider security and privacy practices, requiring appropriate contractual protections, limiting the information shared, restricting access and using secure transmission. We remain accountable as required by Australian privacy law and do not treat booking acceptance as a waiver of that responsibility.
 
@@ -165,6 +183,8 @@ We retain personal information only for the purposes for which it is needed, inc
 | Other support requests | Two years after closure. |
 | Support attachments | 90 days after closure, unless necessary as booking or dispute evidence or subject to a legal hold. |
 | Unconfirmed searches, offers and abandoned checkout state | Generally 30 days after last activity, unless needed to investigate a payment or booking. |
+| SIM installation QR codes and activation codes | Only while needed for delivery, installation, reissue or support. We exclude these credentials from routine long-term booking evidence. |
+| SIM usage, balance and service status records | While needed to manage the plan and resolve related support issues. We retain only necessary transaction or dispute evidence under the periods above. |
 | Raw supplier payloads, where retained and permitted | Successful payloads: 90 days from receipt; exceptional incident/dispute payloads: 12 months from resolution. |
 | Webhook bodies, rendered notification content and diagnostic logs | Generally 90 days from receipt, final delivery attempt or log event respectively. Limited transaction/event and notification metadata and security audit records: generally two years. |
 | Unnecessary direct traveller-identification fields (including date of birth and contact fields) | Target minimisation within 90 days after final travel completion, except for information necessary for lawful retained evidence. |
@@ -177,6 +197,8 @@ These are RTGT's ordinary policy periods, not a statement that every record is l
 ## 14. Security and data breaches
 
 We use safeguards appropriate to the nature of the information, including encrypted network connections, restricted staff access, authentication and access controls, protected storage and backups, security monitoring, and measures to minimise sensitive information in logs. Where high-risk reusable identity data is enabled, additional safeguards include field-level protection, masking and access auditing. No system can guarantee absolute security.
+
+We treat SIM installation QR codes and activation codes as confidential credentials and restrict access to people who need them for delivery or support. Please share them only with the intended user. If you believe someone else has obtained a code, contact us promptly using section 16.
 
 We investigate suspected security or privacy incidents, take reasonable steps to contain and remediate them and coordinate with affected providers. If an eligible data breach occurs, we will notify affected individuals and the Office of the Australian Information Commissioner (OAIC), or other relevant authorities, as required by applicable law.
 
@@ -194,7 +216,7 @@ Where GDPR, UK GDPR or other privacy law applies, additional rights may include 
 
 Please contact us if you have a question, wish to exercise a privacy right or believe we have mishandled your information or breached an applicable privacy requirement. Include enough information for us to understand the issue, but do not email unnecessary identity, payment or medical details.
 
-**Ready To Go Travel — RePass Cloud Pty Ltd**  
+**Ready To Go Travel - RePass Cloud Pty Ltd**\
 ABN 74 642 243 801 / ACN 642 243 801  
 Findon SA 5023, Australia
 

@@ -128,3 +128,16 @@ test("the header and footer match on every page", () => {
   const expected = parts(read("scripts/page.html"));
   for (const page of ["index.html", "contact/index.html", "404.html"]) assert.deepEqual(parts(read(`public/${page}`)), expected, page);
 });
+
+test("publishes both legal pages and the refund links used by RePass Cloud", () => {
+  const s = site({});
+  build({ content: join(import.meta.dirname, "../content"), out: s.out });
+  const privacy = s.read("privacy/index.html");
+  assert.ok(privacy.includes('rel="canonical" href="https://readytogotravel.co/privacy/"'));
+  assert.ok(privacy.includes("eSIM Go Limited"));
+  const html = s.read("terms/index.html");
+  assert.ok(html.includes('rel="canonical" href="https://readytogotravel.co/terms/"'));
+  for (const id of ["travel-refunds", "esim-refunds"]) {
+    assert.ok(html.includes(`href="#${id}"`) && html.includes(`id="${id}"`));
+  }
+});
