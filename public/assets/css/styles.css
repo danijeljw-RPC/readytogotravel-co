@@ -253,6 +253,8 @@ main:focus { outline: none; }
 .posts h2 + p { margin-top: .6rem; max-width: 40em; }
 @media (max-width: 720px) { .posts li { grid-template-columns: minmax(0, 1fr); } }
 .prose { max-width: 42em; overflow-wrap: break-word; }
+.news-article .wrap { max-width: 840px; }
+.news-article .lead, .news-article .prose { max-width: none; }
 .prose > * + * { margin-top: 1.25rem; }
 .prose h2 { margin-top: 3rem; font-size: clamp(1.7rem, 2.8vw, 2.2rem); line-height: 1.1; }
 .prose h3 { margin-top: 2rem; }
@@ -283,19 +285,20 @@ main:focus { outline: none; }
 .lost ul { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 1.5rem; }
 
 /* Footer */
-.site-footer { padding-block: 3.5rem 2.5rem; color: var(--white); background: var(--ink); }
+.site-footer { font-weight: 400; padding-block: 3.5rem 2.5rem; color: var(--white); background: var(--ink); }
 .band.navy + .site-footer, .band + .site-footer { border-top: var(--line) solid var(--outline); }
 .site-footer .wrap { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2.5rem; }
 .site-footer .brand { color: var(--white); }
 .site-footer .brand-mark { border-color: var(--white); }
 .site-footer p { margin-top: 1rem; max-width: 27em; color: #d3e6f5; }
-.site-footer h2 { font-size: 1.15rem; letter-spacing: 0; font-weight: 800; margin-bottom: .5rem; }
+.site-footer h2 { font-size: 1.15rem; letter-spacing: 0; font-weight: inherit; margin-bottom: .5rem; }
 .site-footer li a { display: inline-block; padding: .3rem 0; }
-.site-footer a { color: var(--sky-light); }
+.site-footer a { font-weight: inherit; color: var(--sky-light); text-decoration: none; }
+.site-footer a:is(:hover, :focus-visible) { text-decoration-line: underline; text-decoration-thickness: 1px; }
 .site-footer .legal { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1.5rem; border-top: 2px solid #33496a; }
 .site-footer .legal p { margin: 0; }
 .site-footer :focus-visible { outline-color: var(--sun); }
-.motion-toggle { padding: .45rem 1rem; color: var(--white); background: transparent; border: 2px solid var(--sky-light); border-radius: 12px; font: 700 1rem/1.4 var(--font); cursor: pointer; }
+.motion-toggle { padding: .45rem 1rem; color: var(--white); background: transparent; border: 2px solid var(--sky-light); border-radius: 12px; font: 400 1rem/1.4 var(--font); cursor: pointer; }
 .motion-toggle:hover { background: #17305a; }
 @media (max-width: 720px) { .site-footer .wrap { grid-template-columns: 1fr 1fr; } .site-footer .wrap > :first-child { grid-column: 1 / -1; } }
 

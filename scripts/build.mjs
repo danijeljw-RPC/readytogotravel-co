@@ -108,7 +108,7 @@ const postPage = (post) => page({
   path: post.path,
   type: "article",
   current: "true",
-  main: `<article>
+  main: `<article class="news-article">
 <header class="opening">
 <div class="wrap text">
 <p class="date">${longDate(post)}</p>
